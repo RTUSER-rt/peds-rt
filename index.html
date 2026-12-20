@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>新生兒與兒科呼吸照護筆記</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f0f2f5;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#333}
+.box{background:#fff;border-radius:15px;box-shadow:0 4px 16px rgba(0,0,0,.08);padding:32px 26px;width:min(88vw,360px);text-align:center}
+h1{color:#1a73e8;font-size:21px;margin:0 0 6px}p{color:#777;font-size:14px;margin:0 0 20px}
+input[type=password]{width:100%;box-sizing:border-box;height:48px;border:1px solid #d5d8dc;border-radius:10px;padding:0 14px;font-size:18px;text-align:center;letter-spacing:.2em;outline:none}
+input[type=password]:focus{border-color:#1a73e8}
+button{width:100%;height:46px;margin-top:12px;border:none;border-radius:10px;background:#1a73e8;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6}
+label{display:block;margin-top:12px;font-size:14px;color:#666}
+.err{color:#d93025;font-size:14px;min-height:1.4em;margin-top:10px}
+</style></head><body>
+<form class="box" id="f"><h1>新生兒與兒科呼吸照護筆記</h1><p>請輸入密碼</p>
+<input type="password" id="pw" inputmode="numeric" autocomplete="current-password" autofocus>
+<button id="b">進入</button><label><input type="checkbox" id="rm"> 在這台裝置記住密碼</label><div class="err" id="e"></div></form>
+<script>
+const C={"s": "9p/asDnelX2Bk91s0UBaSw==", "iv": "5y6HOFzmWbwg5CHM", "it": 600000, "parts": ["data0.bin", "data1.bin", "data2.bin"]};
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let parts=null;
+async function getData(){if(parts)return parts;const bufs=await Promise.all(C.parts.map(p=>fetch(p,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('load');return r.arrayBuffer()})));
+ const n=bufs.reduce((a,x)=>a+x.byteLength,0),u=new Uint8Array(n);let o=0;bufs.forEach(x=>{u.set(new Uint8Array(x),o);o+=x.byteLength});return parts=u}
+async function open(pw,remember){
+ const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(C.s),iterations:C.it,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ const data=await getData();
+ let plain;try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(C.iv)},key,data)}catch(e){throw new Error('pw')}
+ const html=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ try{remember?localStorage.setItem('peds_pw',pw):0}catch(e){}
+ document.open();document.write(html);document.close();
+ setTimeout(()=>{const id=decodeURIComponent(location.hash.slice(1));const el=id&&document.getElementById(id);if(el)el.scrollIntoView()},150)}
+const f=document.getElementById('f'),e=document.getElementById('e'),bt=document.getElementById('b');
+f.onsubmit=async ev=>{ev.preventDefault();e.textContent='';bt.disabled=true;bt.textContent='解鎖中…';
+ try{await open(document.getElementById('pw').value,document.getElementById('rm').checked)}
+ catch(x){e.textContent=x.message==='pw'?'密碼錯誤':'載入失敗，請重新整理再試';bt.disabled=false;bt.textContent='進入'}};
+let saved=null;try{saved=localStorage.getItem('peds_pw')}catch(x){}
+if(saved){bt.disabled=true;bt.textContent='解鎖中…';open(saved,true).catch(()=>{try{localStorage.removeItem('peds_pw')}catch(x){}bt.disabled=false;bt.textContent='進入'})}
+</script></body></html>

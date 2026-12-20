@@ -16,7 +16,7 @@ label{display:block;margin-top:12px;font-size:14px;color:#666}
 <input type="password" id="pw" inputmode="numeric" autocomplete="current-password" autofocus>
 <button id="b">進入</button><label><input type="checkbox" id="rm"> 在這台裝置記住密碼</label><div class="err" id="e"></div></form>
 <script>
-const C={"s": "9p/asDnelX2Bk91s0UBaSw==", "iv": "5y6HOFzmWbwg5CHM", "it": 600000, "parts": ["data0.bin", "data1.bin", "data2.bin"]};
+const C={"s": "Fz4LVHSMM4+RUrhA388PpA==", "iv": "plaqFmXo2AGtD6wT", "it": 600000, "parts": ["data0.bin", "data1.bin", "data2.bin"]};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let parts=null;
 async function getData(){if(parts)return parts;const bufs=await Promise.all(C.parts.map(p=>fetch(p,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('load');return r.arrayBuffer()})));
